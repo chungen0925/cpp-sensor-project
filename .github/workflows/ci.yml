@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        sanitizer: ["", address, thread]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          if [ -n "${{ matrix.sanitizer }}" ]; then
+            scripts/build.sh --sanitizer ${{ matrix.sanitizer }}
+          else
+            scripts/build.sh
+          fi
