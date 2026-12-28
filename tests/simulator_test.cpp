@@ -80,9 +80,14 @@ TEST(Simulator, ScheduledSpikeAndDriftAreApplied) {
     SensorSimulator sim(cfg);
     while (auto s = sim.next()) {
         const double bias = s->measurement->position.x - s->truth.position.x;
-        if (s->seq == 5) EXPECT_NEAR(bias, 100.0, 1e-9);
-        else if (s->seq == 300) EXPECT_NEAR(bias, 4.0, 1e-9); // 2 s after drift start
-        else if (s->seq < 100) EXPECT_NEAR(bias, 0.0, 1e-9);
+        // Braces required: gtest macros expand to if/else, which GCC flags as a dangling else.
+        if (s->seq == 5) {
+            EXPECT_NEAR(bias, 100.0, 1e-9);
+        } else if (s->seq == 300) {
+            EXPECT_NEAR(bias, 4.0, 1e-9); // 2 s after drift start
+        } else if (s->seq < 100) {
+            EXPECT_NEAR(bias, 0.0, 1e-9);
+        }
     }
 }
 
